@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Verified Teen Mode — Prototype</title>
+<style>
+  :root{
+    --ink:#1B1F3B;
+    --steel:#3D5A80;
+    --accent:#E63946;
+    --mist:#F5F7FB;
+    --slate:#5C6784;
+    --white:#FFFFFF;
+    --line:#E2E6F0;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    font-family: "Segoe UI", Calibri, Arial, sans-serif;
+    background: var(--mist);
+    color: var(--ink);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    min-height:100vh;
+    padding: 24px;
+  }
+  .phone{
+    width: 400px;
+    max-width: 100%;
+    min-height: 780px;
+    background: var(--white);
+    border-radius: 28px;
+    box-shadow: 0 20px 60px rgba(27,31,59,0.25);
+    overflow: hidden;
+    display:flex;
+    flex-direction:column;
+    position: relative;
+  }
+  .statusbar{
+    height: 28px;
+    background: var(--ink);
+  }
+  .screen{
+    flex:1;
+    display:none;
+    flex-direction:column;
+    padding: 28px 24px 24px 24px;
+    animation: fade .25s ease;
+  }
+  .screen.active{ display:flex; }
+  @keyframes fade{ from{opacity:0; transform:translateY(6px);} to{opacity:1; transform:translateY(0);} }
+
+  .eyebrow{
+    font-size:11px;
+    letter-spacing:1.5px;
+    text-transform:uppercase;
+    color: var(--steel);
+    font-weight:700;
+    margin-bottom:6px;
+  }
+  h1{
+    font-size:22px;
+    margin: 0 0 10px 0;
+    line-height:1.25;
+    color: var(--ink);
+  }
+  p.sub{
+    font-size:13.5px;
+    color: var(--slate);
+    line-height:1.5;
+    margin: 0 0 20px 0;
+  }
+  .icon-circle{
+    width:56px; height:56px;
+    border-radius:50%;
+    background: var(--ink);
+    display:flex; align-items:center; justify-content:center;
+    margin-bottom:18px;
+    font-size:26px;
+  }
+  .icon-circle.accent{ background: var(--accent); }
+  .icon-circle.steel{ background: var(--steel); }
+
+  .card{
+    background: var(--mist);
+    border-radius:14px;
+    padding:16px;
+    margin-bottom:14px;
+  }
+  .card.tint-red{ background:#FDEEEF; }
+  .card.tint-white{ background: var(--white); border:1px solid var(--line); }
+  .card h3{ margin:0 0 6px 0; font-size:14px; }
+  .card p{ margin:0; font-size:12.5px; color:var(--slate); line-height:1.45; }
+
+  .row{ display:flex; align-items:center; gap:10px; margin-bottom: 10px;}
+  .row .dot{ width:8px; height:8px; border-radius:50%; background: var(--accent); flex-shrink:0;}
+  .row span{ font-size:12.5px; color: var(--ink); }
+
+  .btn{
+    display:block;
+    width:100%;
+    padding:14px 16px;
+    border-radius:12px;
+    border:none;
+    font-size:14.5px;
+    font-weight:700;
+    text-align:center;
+    cursor:pointer;
+    margin-top:auto;
+    transition: transform .1s ease;
+  }
+  .btn:active{ transform: scale(0.98); }
+  .btn-primary{ background: var(--accent); color:white; }
+  .btn-secondary{ background: var(--ink); color:white; margin-top:10px; }
+  .btn-outline{ background: var(--white); color: var(--ink); border:1.5px solid var(--line); margin-top:10px; }
+  .btn-ghost{ background: transparent; color: var(--slate); font-weight:600; margin-top:10px; box-shadow:none; }
+
+  .spacer{ flex:1; }
+
+  .toggle-row{
+    display:flex; align-items:center; justify-content:space-between;
+    padding:12px 4px; border-bottom:1px solid var(--line);
+  }
+  .toggle-row:last-child{ border-bottom:none; }
+  .toggle-row .label{ font-size:13px; color:var(--ink); font-weight:600; }
+  .toggle-row .desc{ font-size:11px; color:var(--slate); margin-top:2px; }
+  .switch{
+    width:42px; height:24px; border-radius:12px; background:#D7DCE8; position:relative; cursor:pointer; flex-shrink:0;
+  }
+  .switch.on{ background: var(--accent); }
+  .switch .knob{
+    width:18px; height:18px; border-radius:50%; background:white; position:absolute; top:3px; left:3px;
+    transition: left .15s ease;
+  }
+  .switch.on .knob{ left:21px; }
+
+  .otp-boxes{ display:flex; gap:8px; margin-bottom: 22px; }
+  .otp-boxes div{
+    flex:1; height:52px; border-radius:10px; border:1.5px solid var(--line);
+    display:flex; align-items:center; justify-content:center; font-size:20px; font-weight:700; color:var(--ink);
+    background: var(--mist);
+  }
+
+  .progress{ display:flex; gap:6px; margin-bottom:22px; }
+  .progress div{ height:4px; flex:1; border-radius:2px; background: var(--line); }
+  .progress div.done{ background: var(--accent); }
+
+  .stat-big{ font-size:38px; font-weight:800; color: var(--ink); margin:0; }
+  .stat-label{ font-size:11.5px; color:var(--slate); margin-top:2px;}
+
+  .checkmark-wrap{
+    width:84px; height:84px; border-radius:50%; background:#E8F6EE; display:flex; align-items:center; justify-content:center;
+    margin: 10px auto 20px auto;
+  }
+  .checkmark{ font-size:40px; color:#2A9D5C; }
+
+  .nav-dots{ position:absolute; bottom:10px; left:0; right:0; display:flex; justify-content:center; gap:6px; }
+  .nav-dots span{ width:6px; height:6px; border-radius:50%; background: var(--line); }
+  .nav-dots span.active{ background: var(--accent); width:16px; border-radius:3px; }
+
+  .restart{
+    position: fixed; top: 18px; right: 18px; font-size:12px; color: var(--slate);
+    background:white; border:1px solid var(--line); padding:8px 14px; border-radius:20px; cursor:pointer;
+  }
+
+  .persona-note{
+    font-size:11px; color: var(--slate); text-align:center; margin-top:14px;
+  }
+</style>
+</head>
+<body>
+
+<button class="restart" onclick="goTo(0)">↺ Restart flow</button>
+
+<div class="phone">
+  <div class="statusbar"></div>
+
+  <!-- Screen 0: Trigger notification -->
+  <div class="screen active" data-idx="0">
+    <div class="eyebrow">YouTube · Notification</div>
+    <div class="icon-circle accent">🔔</div>
+    <h1>Let's set up Ananya's account</h1>
+    <p class="sub">We think Ananya's account may belong to someone under 18. Under India's data protection law, we need a parent or guardian's consent before she can keep using YouTube with her current settings.</p>
+
+    <div class="card">
+      <h3>Why you're seeing this</h3>
+      <p>This keeps Ananya's viewing experience running smoothly while putting you in control of her data — no action means limited access after 7 days.</p>
+    </div>
+
+    <div class="spacer"></div>
+    <button class="btn btn-primary" onclick="goTo(1)">Review and continue</button>
+    <p class="persona-note">Sent to: Ramesh (parent, linked account)</p>
+  </div>
+
+  <!-- Screen 1: Consent intro / what changes -->
+  <div class="screen" data-idx="1">
+    <div class="progress"><div class="done"></div><div></div><div></div><div></div></div>
+    <div class="eyebrow">Step 1 of 4</div>
+    <h1>What this means for Ananya</h1>
+    <p class="sub">Give consent once, and we'll switch her account to Verified Teen Mode. Here's exactly what changes.</p>
+
+    <div class="row"><div class="dot"></div><span>Recommendations become topic-based, not based on tracking her behavior</span></div>
+    <div class="row"><div class="dot"></div><span>No targeted advertising shown to her account</span></div>
+    <div class="row"><div class="dot"></div><span>You get a dashboard to view categories watched, set time limits, and revoke consent anytime</span></div>
+    <div class="row"><div class="dot"></div><span>Her everyday viewing experience otherwise stays the same</span></div>
+
+    <div class="spacer"></div>
+    <button class="btn btn-primary" onclick="goTo(2)">Continue to verification</button>
+    <button class="btn btn-ghost" onclick="goTo(0)">Back</button>
+  </div>
+
+  <!-- Screen 2: Choose verification method -->
+  <div class="screen" data-idx="2">
+    <div class="progress"><div class="done"></div><div class="done"></div><div></div><div></div></div>
+    <div class="eyebrow">Step 2 of 4</div>
+    <h1>Verify it's really you</h1>
+    <p class="sub">Choose how you'd like to confirm you're Ananya's parent or guardian.</p>
+
+    <div class="card tint-white" style="cursor:pointer;" onclick="goTo(3)">
+      <h3>🔒 Verify with DigiLocker</h3>
+      <p>Fastest option. Confirms your identity using your government-linked DigiLocker.</p>
+    </div>
+    <div class="card tint-white" style="cursor:pointer;" onclick="goTo(3)">
+      <h3>📱 Verify with OTP</h3>
+      <p>No DigiLocker? We'll send a one-time code to your registered mobile number instead.</p>
+    </div>
+
+    <div class="spacer"></div>
+    <button class="btn btn-ghost" onclick="goTo(1)">Back</button>
+  </div>
+
+  <!-- Screen 3: OTP entry (happy path) -->
+  <div class="screen" data-idx="3">
+    <div class="progress"><div class="done"></div><div class="done"></div><div class="done"></div><div></div></div>
+    <div class="eyebrow">Step 3 of 4</div>
+    <h1>Enter the code we sent</h1>
+    <p class="sub">We sent a 4-digit code to your number ending in •• 42. It expires in 5 minutes.</p>
+
+    <div class="otp-boxes">
+      <div>4</div><div>7</div><div>1</div><div>9</div>
+    </div>
+
+    <div class="spacer"></div>
+    <button class="btn btn-primary" onclick="goTo(4)">Confirm code</button>
+    <button class="btn btn-ghost" onclick="goTo(2)">Use a different method</button>
+  </div>
+
+  <!-- Screen 4: Success -->
+  <div class="screen" data-idx="4">
+    <div class="spacer" style="flex:0.3"></div>
+    <div class="checkmark-wrap"><span class="checkmark">✓</span></div>
+    <h1 style="text-align:center;">Verified Teen Mode is on</h1>
+    <p class="sub" style="text-align:center;">Ananya's account now runs with consent-protected settings. You can review or change this anytime from her dashboard.</p>
+
+    <div class="card">
+      <h3>What happened</h3>
+      <p>Behavioral tracking and ad targeting are now off for this account. Recommendations switched to topic-based.</p>
+    </div>
+
+    <div class="spacer"></div>
+    <button class="btn btn-primary" onclick="goTo(5)">Go to parent dashboard</button>
+  </div>
+
+  <!-- Screen 5: Parent dashboard -->
+  <div class="screen" data-idx="5">
+    <div class="eyebrow">Parent Dashboard</div>
+    <h1>Ananya's account</h1>
+    <p class="sub">Verified Teen Mode is active. Last updated just now.</p>
+
+    <div class="card tint-white">
+      <p class="stat-big">3h 40m</p>
+      <p class="stat-label">Watched this week · mostly Education & Music</p>
+    </div>
+
+    <div class="card tint-white" style="padding:6px 16px;">
+      <div class="toggle-row">
+        <div>
+          <div class="label">Personalized recommendations</div>
+          <div class="desc">Currently off — topic-based only</div>
+        </div>
+        <div class="switch" onclick="this.classList.toggle('on')"><div class="knob"></div></div>
+      </div>
+      <div class="toggle-row">
+        <div>
+          <div class="label">Daily watch-time limit</div>
+          <div class="desc">Set to 2 hours on school nights</div>
+        </div>
+        <div class="switch on" onclick="this.classList.toggle('on')"><div class="knob"></div></div>
+      </div>
+      <div class="toggle-row">
+        <div>
+          <div class="label">Weekly summary email</div>
+          <div class="desc">Sent every Sunday</div>
+        </div>
+        <div class="switch on" onclick="this.classList.toggle('on')"><div class="knob"></div></div>
+      </div>
+    </div>
+
+    <div class="spacer"></div>
+    <button class="btn btn-outline" onclick="goTo(6)">Revoke consent / request data deletion</button>
+  </div>
+
+  <!-- Screen 6: Revoke confirmation (edge of happy path, shown for completeness) -->
+  <div class="screen" data-idx="6">
+    <div class="icon-circle steel">⚠️</div>
+    <h1>Revoke consent?</h1>
+    <p class="sub">Ananya's account will move to restricted mode: no personalization, view-only access to general content. You can also request full deletion of her collected data.</p>
+
+    <div class="card tint-red">
+      <h3>This can be undone</h3>
+      <p>You can re-verify and restore Verified Teen Mode at any time from this dashboard.</p>
+    </div>
+
+    <div class="spacer"></div>
+    <button class="btn btn-secondary" onclick="goTo(5)">Cancel, keep current settings</button>
+    <button class="btn btn-outline" onclick="goTo(5)">Confirm revoke</button>
+  </div>
+
+  <div class="nav-dots" id="dots"></div>
+</div>
+
+<script>
+  const total = 7;
+  const dotsEl = document.getElementById('dots');
+  for(let i=0;i<total;i++){
+    const s = document.createElement('span');
+    if(i===0) s.className='active';
+    dotsEl.appendChild(s);
+  }
+  function goTo(idx){
+    document.querySelectorAll('.screen').forEach(s=>{
+      s.classList.toggle('active', s.dataset.idx == idx);
+    });
+    document.querySelectorAll('#dots span').forEach((d,i)=>{
+      d.classList.toggle('active', i===idx);
+    });
+    document.querySelector('.phone').scrollTop = 0;
+  }
+</script>
+
+</body>
+</html>
